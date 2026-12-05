@@ -438,7 +438,7 @@
           </div>
           <div class="note-content ${n.glow ? 'glow-active' : ''}" style="font-family:${n.font};color:${n.color};font-size:${n.size}px;">${escapeHtml(n.text)}</div>
           <div class="note-actions">
-            <button type="button" class="btn-mini" onclick="copyNote(${JSON.stringify(n.text)})">Sao chép</button>
+            <button type="button" class="btn-mini" data-copy-id="${n.id}">Sao chép</button>
             <button type="button" class="btn-mini" onclick="deleteNote(${n.id})">Xóa</button>
           </div>
         </div>

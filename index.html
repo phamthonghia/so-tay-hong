@@ -487,5 +487,80 @@
     updatePreview();
     renderNotes();
   </script>
+
+<script>
+(function () {
+  function showCopyToast(msg) {
+    var el = document.getElementById('copyToastMsg');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'copyToastMsg';
+      el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2b1620;color:#ffffff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:2147483647;box-shadow:0 6px 18px rgba(0,0,0,0.28);pointer-events:none;';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._hideTimer);
+    el._hideTimer = setTimeout(function () { el.style.display = 'none'; }, 2200);
+  }
+
+  function doCopy(text) {
+    if (!text) {
+      showCopyToast('Không có nội dung để sao chép');
+      return;
+    }
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '2px';
+    ta.style.height = '2px';
+    ta.style.opacity = '0.01';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    var ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+
+    if (ok) {
+      showCopyToast('Đã sao chép ghi chú ✨');
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(function () { showCopyToast('Đã sao chép ghi chú ✨'); })
+        .catch(function () { showCopyToast('Lỗi sao chép: trình duyệt/WebView chặn'); });
+    } else {
+      showCopyToast('Lỗi sao chép: không hỗ trợ clipboard');
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.btn-mini') : null;
+    if (!btn || btn.textContent.trim() !== 'Sao chép') return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    var card = btn.closest('.note-card, .note-item, [data-id]') || btn.parentElement;
+    var text = '';
+    if (typeof notes !== 'undefined' && Array.isArray(notes) && btn.dataset.copyId) {
+      var found = notes.find(function (item) { return String(item.id) === String(btn.dataset.copyId); });
+      if (found) text = found.text || '';
+    }
+    if (!text && card) {
+      var contentEl = card.querySelector('.note-content');
+      if (contentEl) text = contentEl.innerText || contentEl.textContent || '';
+    }
+    doCopy(text);
+  }, true);
+})();
+</script>
+
 </body>
 </html>

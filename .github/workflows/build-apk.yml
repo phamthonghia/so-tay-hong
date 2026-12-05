@@ -38,6 +38,12 @@ jobs:
           export ANDROID_HOME=/usr/local/lib/android/sdk
           export ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
           cd android
+          cat >> app/build.gradle << 'GRADLE_FIX'
+          configurations.all {
+            exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+            exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+          }
+          GRADLE_FIX
           chmod +x gradlew
           ./gradlew assembleDebug
 

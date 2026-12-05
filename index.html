@@ -370,10 +370,31 @@
 
     function copyNote(text) {
       if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => alert('Đã sao chép ghi chú!')).catch(() => fallbackCopy(text));
+        navigator.clipboard.writeText(text)
+          .then(() => alert('Đã sao chép ghi chú!'))
+          .catch(() => copyWithTextarea(text));
       } else {
-        fallbackCopy(text);
+        copyWithTextarea(text);
       }
+    }
+
+    function copyWithTextarea(text) {
+      const box = document.createElement('textarea');
+      box.value = text;
+      box.setAttribute('readonly', '');
+      box.style.position = 'fixed';
+      box.style.left = '-9999px';
+      document.body.appendChild(box);
+      box.select();
+      box.setSelectionRange(0, text.length);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(box);
+      alert(ok ? 'Đã sao chép ghi chú!' : 'WebView chặn sao chép, hãy nhấn giữ chữ để copy.');
     }
 
     function fallbackCopy(text) {

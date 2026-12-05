@@ -232,7 +232,7 @@
       </div>
 
       <label for="noteInput">Nội dung ghi chú</label>
-      <textarea id="noteInput" placeholder="Nhập ghi chú, câu trích dẫn hoặc lời nhắn...">Viết dòng ghi chú đầu tiên của bạn ✨</textarea>
+      <textarea id="noteInput" placeholder="Viết dòng ghi chú đầu tiên của bạn ✨"></textarea>
 
       <label for="fontSelect">Phông chữ</label>
       <select id="fontSelect">
@@ -304,6 +304,14 @@
     const notesList = document.getElementById('notesList');
     const searchInput = document.getElementById('searchInput');
     const countBadge = document.getElementById('countBadge');
+
+    const DEFAULT_HINT = 'Viết dòng ghi chú đầu tiên của bạn ✨';
+    noteInput.addEventListener('focus', () => {
+      if (noteInput.value.trim() === DEFAULT_HINT) {
+        noteInput.value = '';
+        updatePreview();
+      }
+    });
 
     function updatePreview() {
       const text = noteInput.value.trim() || 'Xem trước ghi chú...';

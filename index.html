@@ -369,8 +369,28 @@
     }
 
     function copyNote(text) {
-      navigator.clipboard?.writeText(text);
-      alert('Đã sao chép ghi chú!');
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => alert('Đã sao chép ghi chú!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        alert('Đã sao chép ghi chú!');
+      } catch {
+        alert('Không thể tự động sao chép, hãy bôi đen nội dung để copy.');
+      }
+      document.body.removeChild(ta);
     }
 
     function renderNotes() {
